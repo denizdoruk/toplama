@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sayıların Macerası | Toplama Oyunu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+:root{--ink:#172554;--pink:#ff6b9a;--yellow:#ffd166;--blue:#4cc9f0;--green:#48d597}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#6c63ff 0%,#8b5cf6 42%,#ec72b7 100%);overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(2px);opacity:.18;pointer-events:none}
+body:before{width:340px;height:340px;background:#fff;top:-130px;left:-90px}
+body:after{width:420px;height:420px;background:#ffd166;bottom:-230px;right:-120px}
+.wrap{width:min(940px,94vw);margin:26px auto;position:relative}
+header{text-align:center;color:white;margin-bottom:18px;text-shadow:0 3px 12px #33228b55}
+header .tag{display:inline-block;background:#ffffff2b;border:1px solid #ffffff55;border-radius:30px;padding:7px 16px;font-size:13px;letter-spacing:1px}
+h1{font-size:clamp(32px,6vw,56px);line-height:1;margin:15px 0 8px;font-weight:900}
+header p{margin:0;font-size:16px;color:#f4edff}
+.panel{background:#ffffffed;border:3px solid #fff;border-radius:28px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 55px #27166a55;backdrop-filter:blur(10px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:#f2f3ff;border-radius:17px;padding:12px;text-align:center}
+.stat small{display:block;color:#777caa;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.stat strong{font-size:24px;color:#4338ca}
+.progress{height:12px;background:#e8e9ff;border-radius:20px;overflow:hidden;margin:0 0 24px}
+.progress span{display:block;height:100%;width:10%;background:linear-gradient(90deg,#4cc9f0,#7c6cff,#ff6b9a);border-radius:20px;transition:width .4s}
+.levelrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.level{font-weight:900;color:#6d55df}
+.difficulty{font-size:13px;background:#fff0c9;color:#946000;padding:7px 12px;border-radius:20px;font-weight:900}
+.questionbox{background:linear-gradient(135deg,#effaff,#f5f0ff);border:2px dashed #b7b6ff;border-radius:23px;padding:26px 12px;text-align:center}
+.prompt{font-size:15px;color:#6e719e;font-weight:800}
+.question{font-size:clamp(48px,10vw,76px);font-weight:900;letter-spacing:3px;color:#4338ca;margin:7px 0}
+.question .plus{color:#ff6594}
+.answerline{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:8px}
+.answerline input{width:150px;max-width:45vw;border:3px solid #d9d7ff;border-radius:17px;padding:13px;font:900 27px Nunito;text-align:center;color:#4338ca;outline:none}
+.answerline input:focus{border-color:#7966ff;box-shadow:0 0 0 4px #7966ff22}
+.answerline button,.mainbtn{border:0;border-radius:16px;padding:14px 22px;font:900 16px Nunito;color:white;background:linear-gradient(135deg,#7665ff,#a45bdf);box-shadow:0 6px 0 #5542b7;cursor:pointer;transition:.15s}
+button:active{transform:translateY(3px);box-shadow:0 3px 0 #5542b7}
+.feedback{min-height:34px;text-align:center;font-weight:900;font-size:17px;margin:15px 0 3px}
+.feedback.good{color:#139c69}.feedback.bad{color:#e34f78}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sound{border:2px solid #e4e1ff;background:white;color:#5548b9;border-radius:14px;padding:10px 14px;font:800 14px Nunito;cursor:pointer}
+.hint{font-size:13px;color:#8586a8}
+.levels{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:20px}
+.leveldot{aspect-ratio:1;border-radius:12px;background:#eeeefe;display:grid;place-items:center;font-weight:900;color:#9293bb;font-size:14px}
+.leveldot.done{background:#d9ffed;color:#0b9962}.leveldot.current{background:#7665ff;color:white;box-shadow:0 4px 0 #5140b2}
+.overlay{position:fixed;inset:0;background:#20134dbb;display:none;place-items:center;padding:20px;z-index:5}
+.modal{background:white;border-radius:28px;padding:34px 26px;text-align:center;width:min(440px,95vw);box-shadow:0 20px 60px #130a3d66}
+.modal .emoji{font-size:60px}.modal h2{font-size:30px;margin:8px 0;color:#4c3ac4}.modal p{color:#6f7198;line-height:1.5}
+.modal button{margin-top:12px}
+@media(max-width:520px){.stats{gap:7px}.stat{padding:9px 4px}.stat strong{font-size:20px}.levels{gap:5px}.leveldot{border-radius:8px;font-size:12px}.answerline{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="tag">🎮 EĞLENCELİ MATEMATİK MACERASI</span><h1>✨ Sayıların Macerası ✨</h1><p>Topla, yıldızları kazan, 10 bölümün tamamını bitir!</p></header>
+<main class="panel">
+<div class="stats">
+ <div class="stat"><small>⭐ Yıldız</small><strong id="score">0</strong></div>
+ <div class="stat"><small>❤️ Can</small><strong id="lives">❤️❤️❤️</strong></div>
+ <div class="stat"><small>🏆 Bölüm</small><strong id="levelStat">1 / 10</strong></div>
+</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="levelrow"><span class="level" id="levelName">BÖLÜM 1 · Isınma Turu</span><span class="difficulty" id="difficulty">ÇOK KOLAY</span></div>
+<section class="questionbox">
+ <div class="prompt">DOĞRU CEVABI BUL!</div>
+ <div class="question"><span id="a">1</span> <span class="plus">+</span> <span id="b">2</span> <span>=</span> <span style="color:#ff6594">?</span></div>
+ <div class="answerline"><input id="answer" type="number" inputmode="numeric" placeholder="?" aria-label="Cevabın" /><button id="check">Kontrol Et 🚀</button></div>
+</section>
+<div class="feedback" id="feedback" aria-live="polite">Hazırsan başlayalım! 🌈</div>
+<div class="bottom"><button class="sound" id="sound">🔊 Ses açık</button><span class="hint">İpucu: Cevabını yaz ve Enter'a bas.</span></div>
+<div class="levels" id="levels"></div>
+</main>
+</div>
+<div class="overlay" id="overlay"><div class="modal"><div class="emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Harika!</h2><p id="modalText">Bir sonraki bölüme geçmeye hazır mısın?</p><button class="mainbtn" id="modalBtn">Devam Et ➜</button></div></div>
+<script>
+const names=['Isınma Turu','Minik Toplamalar','Hızlanıyoruz','Sayı Ustası','Zihin Jimnastiği','Büyük Adımlar','Usta Toplayıcı','Süper Zeka','Şampiyonluk Yolu','Büyük Final'];
+const labels=['ÇOK KOLAY','ÇOK KOLAY','KOLAY','KOLAY','ORTA','ORTA','ZOR','ZOR','ÇOK ZOR','EFSANE'];
+const ranges=[[1,3],[1,4],[2,5],[2,6],[3,7],[3,8],[4,9],[5,10],[6,10],[7,10]];
+let level=1,score=0,lives=3,correct=0,a=1,b=2,soundOn=true,locked=false;
+const $=id=>document.getElementById(id);
+let audio;
+function tone(freq,duration=.13,type='sine',volume=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function fanfare(){[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.22),i*110))}
+function renderLevels(){ $('levels').innerHTML='';for(let i=1;i<=10;i++){let d=document.createElement('div');d.className='leveldot '+(i<level?'done':i===level?'current':'');d.textContent=i<level?'✓':i;$('levels').appendChild(d)}}
+function newQuestion(){let [lo,hi]=ranges[level-1];a=Math.floor(Math.random()*(hi-lo+1))+lo;b=Math.floor(Math.random()*(hi-lo+1))+lo;$('a').textContent=a;$('b').textContent=b;$('answer').value='';$('answer').focus()}
+function update(){ $('score').textContent=score;$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('levelStat').textContent=level+' / 10';$('levelName').textContent='BÖLÜM '+level+' · '+names[level-1];$('difficulty').textContent=labels[level-1];$('bar').style.width=((level-1)/10*100)+'%';renderLevels()}
+function message(t,kind=''){ $('feedback').textContent=t;$('feedback').className='feedback '+kind}
+function modal(emoji,title,txt,button,fn){$('modalEmoji').textContent=emoji;$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalBtn').textContent=button;$('overlay').style.display='grid';$('modalBtn').onclick=()=>{$('overlay').style.display='none';fn()}}
+function check(){if(locked)return;let v=$('answer').value;if(v===''){message('Önce cevabını yazmalısın! 😊','bad');tone(180,.15,'square');return}
+if(Number(v)===a+b){score+=10+level*2;correct++;tone(660,.12);setTimeout(()=>tone(880,.16),100);message('DOĞRU! Harikasın! +'+(10+level*2)+' ⭐','good');$('score').textContent=score;
+if(correct>=5){locked=true;if(level===10){fanfare();modal('🏆','BÜYÜK ŞAMPİYON!','10 bölümün tamamını bitirdin! Toplam '+score+' yıldız topladın. Sen bir matematik yıldızısın!','Yeniden Oyna 🔁',restart)}else{fanfare();modal('🌟','Bölüm Tamamlandı!','Süpersin! '+(level+1)+'. bölüm seni bekliyor.','Sonraki Bölüm ➜',()=>{level++;correct=0;locked=false;update();message('Yeni bölüm başladı! Bol şans! 🚀');newQuestion()})}}else setTimeout(newQuestion,850)
+}else{lives--;tone(170,.25,'sawtooth');update();if(lives<=0){locked=true;modal('💪','Bir Daha Deneyelim!','Canların bitti ama pes etmek yok. Aynı bölümden tekrar başlayabilirsin.','Tekrar Dene',()=>{lives=3;correct=0;locked=false;update();message('Hadi, bu kez başarabilirsin! 💜');newQuestion()})}else message('Biraz daha düşün! Yanlış cevap. ❤️','bad')}}
+function restart(){level=1;score=0;lives=3;correct=0;locked=false;update();message('Yeni maceraya hazır mısın? 🌈');newQuestion()}
+$('check').onclick=check;$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';if(soundOn)tone(700)};
+update();newQuestion();
+</script>
+</body>
+</html>
